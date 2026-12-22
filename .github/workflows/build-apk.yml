@@ -1,0 +1,41 @@
+name: Build Hill Tiger Racing APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract game project
+        run: |
+          unzip -oq HillTigerRacing-2.0-Android.zip -d project
+          echo "Project extracted"
+
+      - name: Build Android APK
+        run: |
+          gradle -p project :app:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: HillTigerRacing-APK
+          path: project/app/build/outputs/apk/debug/*.apk
